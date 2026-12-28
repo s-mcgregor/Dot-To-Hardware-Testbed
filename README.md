@@ -2,6 +2,20 @@
 
 Small, isolated hardware experiments. The first experiment targets only the onboard LED on a Raspberry Pi Pico W.
 
+## TX16S receiver scope
+
+See the [receiver bench setup guide](Radio%20Receiver%20to%20Pico/Radio_Receiver_Pico_Bench_Setup.md).
+
+Run `powershell -ExecutionPolicy Bypass -File ".\Radio Receiver to Pico\launch_receiver_scope.ps1"` to open the laptop GUI, or ask Miss Dot to run that launcher. You can also run `"Radio Receiver to Pico/receiver_viewer.py"` with a Python installation that includes Tkinter. Serial connections require `pyserial` (`python -m pip install pyserial`); the current workspace has a local copy in `.receiver_deps`.
+
+The window shows 16 rolling channel histories at about 30 redraws per second, with a selectable 5–30 second time span. CH1–CH4 show percentages; CH5–CH16 also show OFF/MID/ON (below 25%, 25–75%, above 75%). These are generic channel indicators: map switches to channels in your TX16S model. Low/center/high CRSF values are displayed as 0/50/100%. No incoming data, a serial error, an explicit link-loss report, or 500 ms without a channel update sets every current value to zero. Previous samples remain in the rolling history.
+
+Select the Pico USB COM port and click **Connect**. Close other serial terminals first. The viewer reads serial output only; it does not upload firmware or start a Pico program. It opens offline when no port is selected.
+
+The existing `Tested_Python_Code/crsf_reader.py` text output is supported for CH1–CH8; CH9–CH16 stay zero because that script does not print them. For all 16 channels, run [pico/crsf_scope_reader.py](Radio%20Receiver%20to%20Pico/pico/crsf_scope_reader.py) on the Pico in place of the existing reader, using your usual MicroPython workflow. This preserves the original UART0 / GP1 RX / GP0 TX / 420000 baud configuration and streams JSON at about 20 Hz, with explicit timeout reports. Do not run both readers together. The original file has not been changed.
+
+Link status means fresh RC channel frames, not an independently verified RF connection. Configure the receiver to stop channel output on RF loss: a receiver that continues sending held/failsafe channel frames cannot be distinguished from a live transmitter by this channel-only stream. No hardware connection was available during development; parser, UI rendering, disconnect, and stale-data zeroing were tested locally from `Radio Receiver to Pico` with `python -m unittest test_receiver_viewer -v`.
+
 ## Pico onboard LED
 
 Tested December 22, 2026: RP2040 Pico W, MicroPython v1.24.1, USB serial COM3 on Windows. The program runs three slow flashes, eight fast flashes, and four double-pulse heartbeats (about nine seconds). It turns the onboard LED off on exit and reports completion.
